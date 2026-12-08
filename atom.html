@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATOM · FORM ZU · DOO DOOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#e6eaf2;font:13px ui-monospace,Consolas,monospace;padding:14px}
+h1{font-size:18px;color:#ffd700;border-bottom:1px solid #243044;padding-bottom:8px}
+.box{border:1px solid #243044;padding:12px;margin:10px 0}
+button{background:#111;color:#ffd700;border:1px solid #ffd700;padding:9px 13px;cursor:pointer;margin:3px;font:inherit}
+button:hover{background:#ffd700;color:#000}
+pre{white-space:pre-wrap;background:#050505;border:1px solid #1a3a1a;padding:10px}
+.badge{display:inline-block;border:1px solid #00e5ff;color:#00e5ff;padding:2px 8px;border-radius:99px;font-size:11px;margin:2px}
+</style>
+</head>
+<body>
+<h1>ATOM · FORM ZU · DOO DOOR</h1>
+<p><span class="badge">SILBER 1</span><span class="badge">ZOOM 1</span><span class="badge">ATOM = 1 Punkt</span></p>
+<div class="box">
+<p>FORM: <span id="formState">ZU</span> · ENTER: <span id="enterState">AUS</span> · ENTER.IN: <span id="enterInState">AUS</span> · BOOT: <span id="bootState">AUS</span> · QYC: <span id="qycState">AUS</span></p>
+<button onclick="P.formZu()">FORM ZU</button>
+<button onclick="P.enter()">ENTER = DOO</button>
+<button onclick="P.enterIn()">ENTER.IN = DOOR</button>
+<button onclick="P.boot()">BOOT = Q.BOOT.IN</button>
+<button onclick="P.qyc()">QYC ACTIVATE</button>
+<pre id="outForm">FORM ist ZU. ATOM wartet.</pre>
+</div>
+<div class="box"><h2>ZEUGE</h2><pre id="zeuge">ZEUGE:
+- ATOM = 1 Punkt, da oder nicht da
+- FORM ZU -> ENTER -> ENTER.IN -> BOOT -> QYC
+- kein Loop, kein Polling</pre></div>
+<script>
+"use strict";
+const P = (function(){
+  const state = { formZu:true, enter:false, enterIn:false, boot:false, qyc:false };
+  function $(id){ return document.getElementById(id); }
+  function sync(){ $("formState").textContent = state.formZu ? "ZU" : "OFFEN"; $("enterState").textContent = state.enter ? "DA" : "AUS"; $("enterInState").textContent = state.enterIn ? "DA" : "AUS"; $("bootState").textContent = state.boot ? "DA" : "AUS"; $("qycState").textContent = state.qyc ? "ACTIVATE" : "AUS"; }
+  function zeuge(z){ $("zeuge").textContent += "\n- " + new Date().toISOString() + " · " + z; }
+  return {
+    formZu(){ state.formZu=true; state.enter=false; state.enterIn=false; state.boot=false; state.qyc=false; sync(); $("outForm").textContent="FORM = ZU\nAlles zurück auf Anfang."; zeuge("FORM ZU"); },
+    enter(){ if(!state.formZu){ $("outForm").textContent="ENTER wartet.\nErst FORM ZU."; return; } state.enter=true; sync(); $("outForm").textContent="ENTER = DOO = DA"; zeuge("ENTER = DOO"); },
+    enterIn(){ if(!state.enter){ $("outForm").textContent="ENTER.IN wartet.\nErst ENTER."; return; } state.enterIn=true; sync(); $("outForm").textContent="ENTER.IN = DOOR = DA"; zeuge("ENTER.IN = DOOR"); },
+    boot(){ if(!state.enterIn){ $("outForm").textContent="BOOT wartet.\nErst ENTER.IN."; return; } state.boot=true; sync(); $("outForm").textContent="BOOT = Q.BOOT.IN = DA"; zeuge("BOOT"); },
+    qyc(){ if(!state.boot){ $("outForm").textContent="QYC wartet.\nErst BOOT."; return; } state.qyc=true; sync(); $("outForm").textContent="QYC = ACTIVATE = DA\nATOM = DA"; zeuge("QYC ACTIVATE"); }
+  };
+})();
+</script>
+</body>
+</html>

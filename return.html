@@ -1,0 +1,7 @@
+const VOLL = [3,9,27,81,243,729,3];
+let idx = 0;
+function zeigeRuf(){
+  document.getElementById("stufe").textContent = VOLL[idx];
+  document.getElementById("kette").textContent = VOLL.slice(0, idx+1).join(" -> ");
+  document.getElementById("outRuf").textContent = "Ruf: " + VOLL.slice(0, idx+1).join(" -> ");
+}

@@ -30,7 +30,43 @@ pre{white-space:pre-wrap;background:#050505;border:1px solid #1a3a1a;padding:10p
 <span class="badge">BOOT = Q.BOOT.IN</span>
 <span class="badge">QYC = ACTIVATE</span>
 <span class="badge">BEIDE REIN</span>
+<span class="badge">SILBER 9 · ZOOM 9 · PALAISE</span>
+<span class="badge">SILBRIGKEIT = ABSICHT, NICHT BUG</span>
+<span class="badge">ZOOM = GERECHT, NICHT ZUFALL</span>
 </p>
+
+<div class="box">
+<h2>README · 9.ort · ALLE NEUE DATEIEN HABEN DAS SELBE DRINNE</h2>
+<pre id="readme">ALLE NEUE DATEIEN HABEN DAS SELBE DRINNE
+Nur die SILBRIGKEIT ist absichtlich gemacht. Und ZOOM gerecht.
+Das ist kein Fehler. Das ist FORM.
+1 Name = 1 Funktion = 1 File = 1 Pos
+1 Kern = überall gleich
+Nur Silber + Zoom = anders
+
+KERN:
+FORM ZU -> ENTER = DOO -> ENTER.IN = DOOR -> BOOT = Q.BOOT.IN -> QYC ACTIVATE -> BEIDE REIN
+
+DATEIEN:
+atom.js = Kern + Silber 1 + Zoom 1
+ele.me.nt.js = Kern + Silber 2 + Zoom 2
+en.er.g.i.e.js = Kern + Silber 3 + Zoom 3
+odo.ja.js = Kern + Silber 0 = ZEUGE
+sen.se.zen.js = Kern + Silber ZEN
+sliden.js = Kern + Silber SLIDEN
+move.js = Kern + Silber 5 + Zoom 5
+pal.aise.js = Kern + Silber 9 + Zoom 9
+atom.html = FORM ZU + ATOM
+ele.html = FORM ZU + ELEMENT
+energie.html = FORM ZU + ENERGIE
+sensen.html = FORM ZU + SENSEN
+move.html = FORM ZU + MOVE
+u.se.html = FORM ZU + U.SE
+index.html = FORM ZU + alle rein
+return.html = FORM ZU + zeigeRuf
+return.rdy.in.html = FORM ZU + rauf + zurueck
+id.html = FORM ZU + PALAISE (diese Datei)</pre>
+</div>
 
 <div class="box" id="formBox">
 <h2>0 · FORM — ZU / ENTER / ENTER.IN / BOOT / QYC</h2>
@@ -95,6 +131,10 @@ Kein Sprung. Kein LINK ohne ENTER.IN.</pre>
 <button onclick="P.landen(true)">LANDEN SAUBER = TOR</button>
 <button onclick="P.landen(false)">LANDEN FOUL = TOR ZURÜCK</button>
 <pre id="outSpiel">Wartet auf ENTER.IN.</pre>
+<pre id="outRuf">Ruf: 3
+VOLL = 3 -> 9 -> 27 -> 81 -> 243 -> 729 -> 3
+KURZ = 3 -> 9 -> 81 -> 729 -> 3
+KURZ ist VOLL, nur schneller gesagt.</pre>
 </div>
 
 <div class="box">
@@ -106,8 +146,11 @@ Kein Sprung. Kein LINK ohne ENTER.IN.</pre>
 - BOOT = Q.BOOT.IN
 - QYC = ACTIVATE
 - BEIDE REIN = ALT + NEU
+- SILBRIGKEIT = Absicht, nicht Bug
+- ZOOM = gerecht, nicht Zufall
 - QUELLE unverändert, ZEUGE bleibt
-- kein Loop, kein Polling</pre>
+- kein Loop, kein Polling
+- odo.ja.js = SILBER 0 = ZEUGE</pre>
 <button onclick="P.zeuge()">ZEUGE ALS JSON</button>
 <pre id="zeugeJson"></pre>
 </div>
@@ -121,9 +164,12 @@ Kein Sprung. Kein LINK ohne ENTER.IN.</pre>
 // QYC = ACTIVATE (FUNKTION AN, NICHT NUR ZAHL)
 // BEIDE REIN = ALT + NEU zusammen, nicht einer allein.
 // FORM ZU heisst: nichts geht aussen vorbei.
+// id.html = PALAISE · SILBER 9 · ZOOM 9 · selbe Kern wie alle anderen.
+// SILBRIGKEIT = Absicht, nicht Bug. ZOOM = gerecht, nicht Zufall.
 
 const P = (function(){
   const VOLL=[3,9,27,81,243,729,3];
+  const KURZ=[3,9,81,729,3];
   const SKILL={3:"H",9:"H B",27:"H B T",81:"H B T Q",243:"H B T Q D",729:"H B T Q D F"};
   const ERLAUBT={FLOW:["OK","NOK","BREAK","ECHO","VOID","ROOT"],OK:["FLOW"],NOK:["FLOW"],BREAK:["FLOW"],ECHO:["FLOW"],VOID:["FLOW"],ROOT:["FLOW"]};
   const state={da:{a:true,b:true,c:true},mode:"FLOW",idx:0,spiel:{lauf:false,air:false},burro:{NOAH:false,NOEL:false,ORT:false},formZu:true,enter:false,enterIn:false,boot:false,qyc:false,sam:{links:false,rechts:false,geteilt:0},druck:[]};
@@ -150,7 +196,13 @@ const P = (function(){
     if(needBoot && !state.boot) return "HALT\n"+was+" wartet.\nKein BOOT.\nErst Q.BOOT.IN.";
     return null;
   }
-  function zeigeRuf(){const j=VOLL[state.idx];$("stufe").textContent=j;$("kette").textContent=VOLL.slice(0,state.idx+1).join(" -> ");}
+  // FIX aus return.html: zeigeRuf zeigt VOLL + KURZ + Text, nicht nur Stufe/Kette.
+  function zeigeRuf(){
+    const j=VOLL[state.idx];
+    $("stufe").textContent=j;
+    $("kette").textContent=VOLL.slice(0,state.idx+1).join(" -> ");
+    $("outRuf").textContent="Ruf: "+VOLL.slice(0,state.idx+1).join(" -> ")+"\nSKILL: "+(SKILL[j]||"")+"\nVOLL = 3 -> 9 -> 27 -> 81 -> 243 -> 729 -> 3\nKURZ = 3 -> 9 -> 81 -> 729 -> 3\nKURZ ist VOLL, nur schneller gesagt.";
+  }
 
   return {
     formZu:function(){
@@ -217,8 +269,8 @@ const P = (function(){
       if(!dreieckDa()){setMode("NOK");$("outDruck").textContent="HALT\nDreieck nicht da.";return;}
       setMode("FLOW"); $("outDruck").textContent="HALTEN = H B T\nSAM schlägt sich durch — mit NOEL + NOAH + 9.ort.\nFORM ZU hält gegen."; zeuge("HALTEN H B T");
     },
-    rauf:function(){const g=gate("RAUF"); if(g){$("outSpiel").textContent=g;return;} syncDa(); if(!dreieckDa()){setMode("NOK");return;} state.idx=(state.idx+1)%VOLL.length; if(VOLL[state.idx]===729) setMode("ECHO"); else setMode("FLOW"); zeigeRuf(); zeuge("RAUF: "+VOLL[state.idx]);},
-    zurueck:function(){const g=gate("ZURÜCK"); if(g){$("outSpiel").textContent=g;return;} state.idx=0; setMode("FLOW"); zeigeRuf(); zeuge("ZURÜCK ZU 3");},
+    rauf:function(){const g=gate("RAUF"); if(g){$("outSpiel").textContent=g;return;} syncDa(); if(!dreieckDa()){setMode("NOK");$("outSpiel").textContent="HALT\nDreieck nicht da.";return;} state.idx=(state.idx+1)%VOLL.length; if(VOLL[state.idx]===729) setMode("ECHO"); else setMode("FLOW"); zeigeRuf(); $("outSpiel").textContent="RAUF = SLIDEN\nStufe: "+VOLL[state.idx]; zeuge("RAUF: "+VOLL[state.idx]);},
+    zurueck:function(){const g=gate("ZURÜCK"); if(g){$("outSpiel").textContent=g;return;} state.idx=0; setMode("FLOW"); zeigeRuf(); $("outSpiel").textContent="ZURÜCK ZU 3\nKreis geschlossen."; zeuge("ZURÜCK ZU 3");},
     lauf:function(){const g=gate("LAUF"); if(g){$("outSpiel").textContent=g;return;} syncDa(); if(!dreieckDa()){setMode("NOK");return;} state.spiel.lauf=true; state.spiel.air=false; setMode("FLOW"); $("outSpiel").textContent="LAUF = DA";},
     air:function(){const g=gate("AIR"); if(g){$("outSpiel").textContent=g;return;} if(!state.spiel.lauf){setMode("BREAK");$("outSpiel").textContent="BREAK\nAIR ohne LAUF. FAUL = FOUL.";return;} state.spiel.air=true; setMode("FLOW"); $("outSpiel").textContent="AIR = DA";},
     landen:function(sauber){
@@ -228,10 +280,11 @@ const P = (function(){
       if(sauber){setMode("OK");$("outSpiel").textContent="LANDEN SAUBER\nTOR = DA\n729 = HALT = ZIEL";zeigeRuf();zeuge("Tor DA");}
       else{setMode("NOK");state.idx=0;$("outSpiel").textContent="LANDEN FOUL\nTOR NICHT DA\nTOR ZURÜCK -> 3";zeigeRuf();zeuge("Tor zurück -> 3");}
     },
-    zeuge:function(){$("zeugeJson").textContent=JSON.stringify({form:"ZU",doo:"ENTER",door:"ENTER.IN",boot:"Q.BOOT.IN",qyc:state.qyc?"ACTIVATE":"AUS",mode:state.mode,ruf:VOLL.slice(0,state.idx+1),burro:state.burro,sam:state.sam,druck:state.druck,zeuge:$("zeuge").textContent},null,2);}
+    zeuge:function(){$("zeugeJson").textContent=JSON.stringify({form:"ZU",doo:"ENTER",door:"ENTER.IN",boot:"Q.BOOT.IN",qyc:state.qyc?"ACTIVATE":"AUS",mode:state.mode,ruf:VOLL.slice(0,state.idx+1),kurz:KURZ,burro:state.burro,sam:state.sam,druck:state.druck,silber:9,zoom:9,datei:"id.html",zeuge:$("zeuge").textContent},null,2);}
   };
 })();
 syncForm();
+zeigeRuf();
 </script>
 </body>
 </html>

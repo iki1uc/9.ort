@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PALAISE v2.0 · Logisch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#0f0;font:14px ui-monospace,Consolas,monospace;padding:16px}
+h1{font-size:18px;border-bottom:1px solid #0f0;padding-bottom:8px}
+h2{color:#ffcc44;font-size:13px;margin:16px 0 6px}
+.box{border:1px solid #0f0;padding:12px;margin:10px 0;border-radius:4px}
+button{background:#111;color:#0f0;border:1px solid #0f0;padding:9px 14px;cursor:pointer;margin:3px 3px 3px 0;font-family:inherit}
+button:hover{background:#0f0;color:#000}
+button:disabled{opacity:.3;cursor:not-allowed}
+pre{white-space:pre-wrap;background:#050505;border:1px solid #1a3a1a;padding:10px;margin:6px 0}
+.badge{display:inline-block;border:1px solid #0f0;padding:2px 8px;border-radius:99px;font-size:11px;margin:2px}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+td,th{border:1px solid #1a3a1a;padding:6px;font-size:12px;text-align:left}
+th{color:#ffcc44}
+input{width:70px;background:#000;color:#0f0;border:1px solid #0f0;padding:6px;font-family:inherit}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:340px;margin:8px 0}
+.cell{border:1px solid #1a3a1a;border-radius:4px;padding:10px 4px;text-align:center;background:#050505;font-size:12px}
+.cell.center{border-color:#38d9e8;color:#38d9e8;font-weight:700;background:#0a1a22}
+.cell.g{border-color:#35e6a0;color:#35e6a0}
+.cell.y{border-color:#ffc24b;color:#ffc24b}
+.cell.r{border-color:#ff5d73;color:#ff5d73}
+.wsadGrid{display:grid;grid-template-columns:repeat(3,56px);gap:4px;margin:8px 0}
+.wsadGrid button{margin:0;padding:10px 0}
+.wsadGrid .x{background:#0a1a22;color:#38d9e8;border-color:#38d9e8;font-weight:700}
+</style>
+</head>
+<body>
+<h1>PALAISE v2.0 · LOGISCH</h1>
+<p>
+<span class="badge">VOLL = 3→9→27→81→243→729→3</span>
+<span class="badge">KURZ = VOLL ohne 27,243</span>
+<span class="badge">Mode = Maschine, kein Überschreiben</span>
+<span class="badge">QYC = Funktion, BIP = Zahl</span>
+<span class="badge">kein Loop · kein Polling</span>
+</p>
+
+<div class="box">
+<h2>0 · PRÜFUNG</h2>
+<label><input type="checkbox" id="da_a" checked> a / X da</label>
+<label><input type="checkbox" id="da_b" checked> b / Y da</label>
+<label><input type="checkbox" id="da_c" checked> c / Z da</label><br>
+<button onclick="P.dreieckRufen()">DREIECK RUFEN</button>
+<button onclick="P.zu()">ZU</button>
+<button onclick="P.auf()" id="btnAuf">AUF</button>
+<p>4.u: <span id="mode4u">FLOW</span> · Dreieck: <span id="dreieckState">DA</span> · Sicht: <span id="sicht">VOLL</span></p>
+<pre id="outDreieck">Bereit...</pre>
+</div>
+
+<div class="box">
+<h2>1 · BIOS-INDEX — WSAD-Fall</h2>
+<div class="wsadGrid">
+<span></span><button onclick="P.wsad('W')">W</button><span></span>
+<button onclick="P.wsad('A')">A</button><button class="x" disabled>X</button><button onclick="P.wsad('D')">D</button>
+<span></span><button onclick="P.wsad('S')">S</button><span></span>
+</div>
+<p>Herkunft: <span id="herkunft">—</span> · Letzter Fall: <span id="letzterFall">—</span></p>
+<pre id="fallOut">N3X: GRÜN
+AUTO: STABIL / DRIFT=0 / REPAIR=1
+MANUELL: FREI / RISIKO=FREI / BONUS=0</pre>
+<div class="matrix" id="matrix"></div>
+</div>
+
+<div class="box">
+<h2>2 · RUF — VOLL / KURZ, eine Wahrheit</h2>
+<button onclick="P.sicht('VOLL')">SICHT: VOLL</button>
+<button onclick="P.sicht('KURZ')">SICHT: KURZ</button>
+<button onclick="P.rauf()">RAUF = SLIDEN</button>
+<button onclick="P.zurueck()">ZURÜCK ZU 3</button>
+<p>Stufe: <span id="stufe">3</span> · Kette: <span id="kette">3</span> · Skill: <span id="skill">H</span></p>
+<pre id="outRuf">Bereit...</pre>
+<table>
+<tr><th>k</th><th>Wert</th><th>Form</th><th>Skill</th></tr>
+<tr><td>1</td><td>3</td><td>Lauf</td><td>H</td></tr>
+<tr><td>2</td><td>9</td><td>3×3</td><td>H B</td></tr>
+<tr><td>3</td><td>27</td><td>Pyramide</td><td>H B T</td></tr>
+<tr><td>4</td><td>81</td><td>9×9</td><td>H B T Q</td></tr>
+<tr><td>5</td><td>243</td><td>Cylinder</td><td>H B T Q D</td></tr>
+<tr><td>6</td><td>729</td><td>MEER / HALT</td><td>H B T Q D F</td></tr>
+</table>
+</div>
+
+<div class="box">
+<h2>3 · ASSIMILATION</h2>
+<button onclick="P.assim('NOAH')">NOAH = ALT</button>
+<button onclick="P.assim('NOEL')">NOEL = NEU</button>
+<button onclick="P.assim('SAM')">SAM = SPIEGEL</button>
+<button onclick="P.evo()">UPG / UPD / REV / EVO</button>
+<pre id="outAssim">NEU ALT ALT NEU — Alt bleibt Zeuge, Neu läuft.</pre>
+</div>
+
+<div class="box">
+<h2>4 · ERN + QYC</h2>
+<p>a = <input id="w_a" value="33"> b = <input id="w_b" value="66"> c = <input id="w_c" value="99"> t = <input id="w_t" value="1"></p>
+<button onclick="P.ern()">ERN + QYC</button>
+<pre id="outErn">ERN = 198
+QYC = Funktion, BIP = Zahl</pre>
+</div>
+
+<div class="box">
+<h2>5 · SPIEL</h2>
+<button onclick="P.lauf()">LAUF</button>
+<button onclick="P.air()">AIR</button>
+<button onclick="P.landen(true)">LANDEN SAUBER = TOR</button>
+<button onclick="P.landen(false)">LANDEN FOUL = TOR ZURÜCK</button>
+<pre id="outSpiel">Bereit...</pre>
+</div>
+
+<div class="box">
+<h2>6 · ZEUGE</h2>
+<pre id="zeuge">ZEUGE:
+- PALAISE v2.0 = DA
+- kein Loop, kein Polling
+- Rechnen nur bei Klick</pre>
+<button onclick="P.zeuge()">ZEUGE ALS JSON</button>
+<pre id="zeugeJson"></pre>
+</div>
+
+<script src="odo.ja.js"></script>
+<script src="assimilation.js"></script>
+<script>
+"use strict";
+// PALAISE v2.0 — LOGISCH
+// Eine Wahrheit: VOLL. KURZ ist Projektion, kein zweiter Ruf.
+// Mode ist Maschine. Nur erlaubte Übergänge. Kein stilles Überschreiben.
+
+const P = (function(){
+  const VOLL = [3, 9, 27, 81, 243, 729, 3];
+  const INFO = { 3:"1 · Lauf · H", 9:"2 · 3x3 · H B", 27:"3 · Pyramide · H B T", 81:"4 · 9x9 · H B T Q", 243:"5 · Cylinder · H B T Q D", 729:"6 · MEER / HALT · H B T Q D F" };
+  const SKILL = { 3:"H", 9:"H B", 27:"H B T", 81:"H B T Q", 243:"H B T Q D", 729:"H B T Q D F" };
+
+  // Mode-Maschine: von -> darf nach
+  const ERLAUBT = {
+    FLOW: ["OK","NOK","BREAK","ECHO","VOID","ROOT"],
+    OK: ["FLOW"],
+    NOK: ["FLOW"],
+    BREAK: ["FLOW"],
+    ECHO: ["FLOW"],
+    VOID: ["FLOW"],
+    ROOT: ["FLOW"]
+  };
+
+  const state = {
+    da: { a:true, b:true, c:true },
+    mode: "FLOW",
+    sicht: "VOLL",
+    idx: 0, // Index in VOLL
+    spiel: { lauf:false, air:false },
+    zu: false,
+    herkunft: [], // Liste, nie überschrieben
+    assim: { NOAH:false, NOEL:false, SAM:false, evo:0 },
+    fall: { farbe:"stabil", drift:0, repair:1, frei:true, risiko:"frei", bonus:0, herkunft:"—" }
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function syncDa(){ state.da.a = $("da_a").checked; state.da.b = $("da_b").checked; state.da.c = $("da_c").checked; }
+  function dreieckDa(){ return state.da.a && state.da.b && state.da.c; }
+
+  // EINZIGE Stelle, die Mode ändert. Logisch, nicht wild.
+  function setMode(neu){
+    const alt = state.mode;
+    if(alt === neu) return true;
+    if(!ERLAUBT[alt] || !ERLAUBT[alt].includes(neu)){
+      // Nicht erlaubter Übergang -> kein stilles Überschreiben, sondern HALT im ZEUGE
+      zeuge("Mode-Übergang verweigert: " + alt + " -> " + neu + " (nicht erlaubt)");
+      return false;
+    }
+    state.mode = neu;
+    $("mode4u").textContent = neu;
+    return true;
+  }
+
+  function zeuge(z){ $("zeuge").textContent += "\n- " + new Date().toISOString() + " · " + z; }
+  function blockWennZu(){
+    if(!state.zu) return false;
+    $("outDreieck").textContent = "ZU = ROOT\nNur AUF.";
+    return true;
+  }
+  function alleButtons(dis){ document.querySelectorAll("button").forEach(function(b){ if(b.id !== "btnAuf") b.disabled = dis; }); }
+
+  // KURZ aus VOLL ableiten, nicht raten, nicht zweite Liste pflegen
+  function ketteAktuell(){
+    const vollBisJetzt = VOLL.slice(0, state.idx + 1);
+    if(state.sicht === "KURZ") return vollBisJetzt.filter(function(v){ return v !== 27 && v !== 243; });
+    return vollBisJetzt;
+  }
+  function stufeAktuell(){ return VOLL[state.idx]; }
+
+  function renderFall(){
+    const f = state.fall;
+    const fk = f.farbe === "stabil" ? "g" : (f.farbe === "riskant" ? "y" : "r");
+    $("fallOut").innerHTML = 'N3X: <span class="' + fk + '">' + f.farbe.toUpperCase() + '</span>\n' +
+      'AUTO: ' + (f.drift === 0 ? 'STABIL' : 'DRIFT') + ' / DRIFT=' + f.drift + ' / REPAIR=' + f.repair + '\n' +
+      'MANUELL: ' + (f.frei ? 'FREI' : 'GESPERRT') + ' / RISIKO=' + f.risiko.toUpperCase() + ' / BONUS=' + f.bonus;
+    $("herkunft").textContent = f.herkunft;
+    const m = $("matrix"); m.innerHTML = "";
+    ["A1","A2","A3","B1","B2","B3","C1","C2","C3"].forEach(function(name, i){
+      const d = document.createElement("div"); d.className = "cell";
+      if(i === 4){ d.className += " center"; d.textContent = "X"; } else { d.className += " " + fk; d.textContent = name; }
+      m.appendChild(d);
+    });
+  }
+
+  function zeigeRuf(){
+    const jetzt = stufeAktuell();
+    $("stufe").textContent = jetzt;
+    $("skill").textContent = SKILL[jetzt];
+    $("kette").textContent = ketteAktuell().join(" -> ");
+    const out = $("outRuf");
+    if(jetzt === 729){
+      // ECHO ist kein Fehler. ECHO ist: Ruf wiederholt sich.
+      out.textContent = "Sicht " + state.sicht + ": " + ketteAktuell().join(" -> ") + "\n" + INFO[729] + "\nECHO: 729 ruft wieder 3.\n5->6: 243 -> 729, F schließt 6D.";
+    } else if(jetzt === 3 && state.idx === 6){
+      out.textContent = "Sicht " + state.sicht + ": 3 -> 9 -> 27 -> 81 -> 243 -> 729 rauf zu 3\nKreis geschlossen.";
+    } else {
+      out.textContent = "Sicht " + state.sicht + ": " + ketteAktuell().join(" -> ") + "\n" + INFO[jetzt] + "\nsliden = 3^k -> 3^(k+1)";
+    }
+  }
+
+  return {
+    dreieckRufen: function(){
+      if(blockWennZu()) return; syncDa();
+      if(!dreieckDa()){ setMode("NOK"); $("dreieckState").textContent = "NICHT DA"; $("outDreieck").textContent = "HALT\nEin Punkt fehlt."; return; }
+      $("dreieckState").textContent = "DA"; setMode("FLOW");
+      $("outDreieck").textContent = "DREIECK = DA\nPALAISE v2.0 ruft.";
+      zeuge("Dreieck DA");
+    },
+    zu: function(){ state.zu = true; setMode("ROOT"); alleButtons(true); $("outDreieck").textContent = "ZU = ROOT"; zeuge("ZU = ROOT"); },
+    auf: function(){
+      // ROOT -> FLOW ist der EINZIGE Weg aus ROOT
+      state.zu = false; setMode("FLOW"); alleButtons(false);
+      $("outDreieck").textContent = "AUF"; zeuge("AUF");
+    },
+    wsad: function(r){
+      if(blockWennZu()) return; syncDa();
+      if(!dreieckDa()){ setMode("NOK"); return; }
+      state.fall.herkunft = r; state.herkunft.push(r);
+      $("letzterFall").textContent = r + " -> X (B2)";
+      state.fall.drift = (state.fall.drift + 1) % 4;
+      state.fall.repair = state.fall.drift > 0 ? 1 : 0;
+      state.fall.farbe = state.fall.drift === 0 ? "stabil" : (state.fall.drift < 2 ? "riskant" : "drift");
+      state.fall.risiko = state.fall.farbe === "stabil" ? "frei" : state.fall.farbe;
+      setMode("FLOW"); renderFall();
+      zeuge("WSAD-Fall: " + r + " -> X");
+    },
+    sicht: function(s){
+      state.sicht = s; $("sicht").textContent = s; zeigeRuf();
+      zeuge("Sicht: " + s + " (KURZ = VOLL ohne 27,243)");
+    },
+    rauf: function(){
+      if(blockWennZu()) return; syncDa();
+      if(!dreieckDa()){ setMode("NOK"); return; }
+      state.idx = (state.idx + 1) % VOLL.length;
+      // Mode-Entscheidung hier, einmal, nicht in zeigeRuf versteckt
+      if(stufeAktuell() === 729) setMode("ECHO");
+      else setMode("FLOW");
+      zeigeRuf();
+      zeuge("RAUF / SLIDEN: " + stufeAktuell());
+    },
+    zurueck: function(){
+      if(blockWennZu()) return;
+      state.idx = 0;
+      // NOK / BREAK / ECHO / VOID -> FLOW nur über diesen Weg
+      setMode("FLOW"); zeigeRuf();
+      zeuge("ZURÜCK ZU 3");
+    },
+    assim: function(wen){
+      if(blockWennZu()) return;
+      state.assim[wen] = true;
+      const l = [];
+      if(state.assim.NOAH) l.push("NOAH = ALT, Zeuge bleibt");
+      if(state.assim.NOEL) l.push("NOEL = NEU, Ruf läuft");
+      if(state.assim.SAM) l.push("SAM = SPIEGEL, nur Funktion, kein Meister");
+      $("outAssim").textContent = "PALAISE ASSIMILATION\nNEU ALT ALT NEU\n" + l.join("\n") + "\n" + ((state.assim.NOAH && state.assim.NOEL && state.assim.SAM) ? "ALLE DREI -> PALAISE = DA" : "Weiter assimilieren.");
+      zeuge("Assimiliert: " + wen);
+      if(window.PALAISE_ASSIM && typeof window.PALAISE_ASSIM[wen] === "function") window.PALAISE_ASSIM[wen]();
+    },
+    evo: function(){
+      if(blockWennZu()) return;
+      const s = ["UPG","UPD","REV","EVO"][state.assim.evo % 4];
+      state.assim.evo++;
+      $("outAssim").textContent = "PALAISE EVO\nSchritt: " + s + " (#" + state.assim.evo + ")\nUPG = Stufe hoch · UPD = Wert neu · REV = Prüfung zurück · EVO = Form neu";
+      zeuge("EVO: " + s);
+    },
+    ern: function(){
+      if(blockWennZu()) return;
+      const a = $("w_a").value.trim(), b = $("w_b").value.trim(), c = $("w_c").value.trim(), t = $("w_t").value.trim();
+      // VOID prüfen über odo.ja.js fehlt(), wenn da, sonst lokal — kein Raten
+      const leer = (typeof fehlt === "function") ? (fehlt(a) || fehlt(b) || fehlt(c) || fehlt(t)) : (a === "" || b === "" || c === "" || t === "");
+      if(leer || isNaN(Number(a)) || isNaN(Number(b)) || isNaN(Number(c)) || isNaN(Number(t))){
+        setMode("VOID"); $("outErn").textContent = "VOID\nEingabe leer / ungültig. Nichts geschätzt."; zeuge("ERN: VOID"); return;
+      }
+      const an = Number(a), bn = Number(b), cn = Number(c), tn = Number(t);
+      const ern = an + bn + cn, cc = an * bn * tn;
+      setMode("FLOW");
+      // QYC ist Funktion, BIP ist Zahl — jetzt messbar
+      const bip = cc;
+      const qyc = { ern: ern, ruf: stufeAktuell(), achse: "X/Y/Z", farbe: state.fall.farbe, herkunft: state.fall.herkunft, zeuge: $("zeuge").textContent.length };
+      $("outErn").textContent =
+        "ERN = " + an + " + " + bn + " + " + cn + " = " + ern + "\n" +
+        "c = " + an + " x " + bn + " x " + tn + " = " + cc + "\n" +
+        "BIP = " + bip + " (nur Zahl)\n" +
+        "QYC = " + JSON.stringify(qyc) + "\n" +
+        "QYC > BIP, weil QYC = Wert + Ruf + Achse + Farbe + Herkunft + Zeuge. BIP kann nur Zahl.";
+      zeuge("ERN+QYC: " + ern);
+    },
+    lauf: function(){
+      if(blockWennZu()) return; syncDa();
+      if(!dreieckDa()){ setMode("NOK"); return; }
+      state.spiel.lauf = true; state.spiel.air = false; setMode("FLOW");
+      $("outSpiel").textContent = "LAUF = DA";
+    },
+    air: function(){
+      if(blockWennZu()) return;
+      if(!state.spiel.lauf){ setMode("BREAK"); $("outSpiel").textContent = "BREAK\nAIR ohne LAUF. FAUL = FOUL."; return; }
+      state.spiel.air = true; setMode("FLOW");
+      $("outSpiel").textContent = "AIR = DA";
+    },
+    landen: function(sauber){
+      if(blockWennZu()) return;
+      if(!state.spiel.lauf || !state.spiel.air){ setMode("BREAK"); $("outSpiel").textContent = "BREAK\nLANDEN ohne LAUF+AIR."; return; }
+      state.spiel.lauf = false; state.spiel.air = false;
+      if(sauber){
+        setMode("OK");
+        $("outSpiel").textContent = "LANDEN SAUBER\nTOR = DA\n729 = HALT = ZIEL";
+        zeuge("Tor DA");
+      } else {
+        // NOK bleibt NOK. zeigeRuf() setzt Mode hier NICHT mehr.
+        setMode("NOK");
+        state.idx = 0;
+        $("outSpiel").textContent = "LANDEN FOUL\nTOR NICHT DA\nTOR ZURÜCK -> 3\nTor war nie da. Mode bleibt NOK.";
+        zeuge("Tor zurück -> 3, NOK bleibt");
+        zeigeRuf();
+      }
+    },
+    zeuge: function(){
+      $("zeugeJson").textContent = JSON.stringify({ palaise:"v2.0", mode: state.mode, sicht: state.sicht, ruf: ketteAktuell(), herkunft: state.herkunft, assim: state.assim, zeuge: $("zeuge").textContent }, null, 2);
+    }
+  };
+})();
+
+// Start: einmal rendern, kein Loop
+(function(){ P.sicht("VOLL"); })();
+</script>
+</body>
+</html>

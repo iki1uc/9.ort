@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNI · BIOS-INDEX v1.2 · Voll-Ruf 3→729</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#0f0;font:14px ui-monospace,Consolas,monospace;padding:16px}
+h1{font-size:18px;border-bottom:1px solid #0f0;padding-bottom:8px}
+h2{color:#ffcc44;font-size:13px;margin:16px 0 6px}
+.box{border:1px solid #0f0;padding:12px;margin:10px 0;border-radius:4px}
+button{background:#111;color:#0f0;border:1px solid #0f0;padding:9px 14px;cursor:pointer;margin:3px 3px 3px 0;font-family:inherit}
+button:hover{background:#0f0;color:#000}
+button:disabled{opacity:.3;cursor:not-allowed}
+pre{white-space:pre-wrap;background:#050505;border:1px solid #1a3a1a;padding:10px;margin:6px 0}
+.halt{color:#ff3b30}
+.da{color:#00ff66}
+.badge{display:inline-block;border:1px solid #0f0;padding:2px 8px;border-radius:99px;font-size:11px;margin:2px}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+td,th{border:1px solid #1a3a1a;padding:6px;font-size:12px;text-align:left}
+th{color:#ffcc44}
+input{width:70px;background:#000;color:#0f0;border:1px solid #0f0;padding:6px;font-family:inherit}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:340px;margin:8px 0}
+.cell{border:1px solid #1a3a1a;border-radius:4px;padding:10px 4px;text-align:center;background:#050505;font-size:12px}
+.cell.center{border-color:#38d9e8;color:#38d9e8;font-weight:700;background:#0a1a22}
+.cell.g{border-color:#35e6a0;color:#35e6a0}
+.cell.y{border-color:#ffc24b;color:#ffc24b}
+.cell.r{border-color:#ff5d73;color:#ff5d73}
+.wsadGrid{display:grid;grid-template-columns:repeat(3,56px);gap:4px;margin:8px 0}
+.wsadGrid button{margin:0;padding:10px 0}
+.wsadGrid .x{background:#0a1a22;color:#38d9e8;border-color:#38d9e8;font-weight:700}
+</style>
+</head>
+<body>
+<h1>UNI · BIOS-INDEX v1.2 · Voll-Ruf 3 → 729</h1>
+<p>
+<span class="badge">DREIECK = DA</span>
+<span class="badge">VOLL-RUF: 3→9→27→81→243→729→3</span>
+<span class="badge">ERN = 198 Gewicht · 729 Ruf</span>
+<span class="badge">5→6: 243→729, F schließt 6D</span>
+<span class="badge">kein Loop · kein Polling</span>
+</p>
+
+<div class="box">
+<h2>0 · PRÜFUNG</h2>
+<label><input type="checkbox" id="da_a" checked> a / X da</label>
+<label><input type="checkbox" id="da_b" checked> b / Y da</label>
+<label><input type="checkbox" id="da_c" checked> c / Z da</label><br>
+<button onclick="dreieckRufen()">DREIECK RUFEN</button>
+<button onclick="zuMachen()">ZU</button>
+<button onclick="aufMachen()" id="btnAuf">AUF</button>
+<p>4.u: <span id="mode4u">FLOW</span> · Dreieck: <span id="dreieckState">DA</span></p>
+<pre id="outDreieck">Bereit...</pre>
+</div>
+
+<div class="box">
+<h2>1 · BIOS-INDEX — WSAD-Fall</h2>
+<div class="wsadGrid">
+<span></span><button onclick="wsadFall('W')">W</button><span></span>
+<button onclick="wsadFall('A')">A</button><button class="x" disabled>X</button><button onclick="wsadFall('D')">D</button>
+<span></span><button onclick="wsadFall('S')">S</button><span></span>
+</div>
+<p>Herkunft: <span id="herkunft">—</span> · Letzter Fall: <span id="letzterFall">—</span></p>
+<pre id="fallOut">N3X: GRÜN
+AUTO: STABIL / DRIFT=0 / REPAIR=1
+MANUELL: FREI / RISIKO=FREI / BONUS=0</pre>
+<div class="matrix" id="matrix"></div>
+</div>
+
+<div class="box">
+<h2>2 · VOLL-KETTE 3^k</h2>
+<table>
+<tr><th>k</th><th>3^k</th><th>Wert</th><th>Form</th></tr>
+<tr><td>1</td><td>3¹</td><td>3</td><td>Lauf</td></tr>
+<tr><td>2</td><td>3²</td><td>9</td><td>3×3</td></tr>
+<tr><td>3</td><td>3³</td><td>27</td><td>Pyramide / BIO Lvl 1</td></tr>
+<tr><td>4</td><td>3⁴</td><td>81</td><td>9×9</td></tr>
+<tr><td>5</td><td>3⁵</td><td>243</td><td>Cylinder / H B T Q D</td></tr>
+<tr><td>6</td><td>3⁶</td><td>729</td><td>MEER / HALT / H B T Q D F</td></tr>
+<tr><td>7</td><td>3⁷</td><td>2187</td><td>Cylinder mit π</td></tr>
+</table>
+<button onclick="rauf()">RAUF = SLIDEN 3^k → 3^(k+1)</button>
+<button onclick="zurueckZu3()">ZURÜCK ZU 3</button>
+<p>Stufe: <span id="stufe">3</span> · Kette: <span id="kette">3</span></p>
+<pre id="outRuf">Bereit...</pre>
+</div>
+
+<div class="box">
+<h2>3 · GRADE + ERN</h2>
+<button onclick="gradeRufen()">GRADE RUFEN</button>
+<pre id="outGrade">a=H+Q · b=B+D · c=T+F · erst HBT, dann QDF · F schließt 6D</pre>
+<p>a = <input id="w_a" value="33"> b = <input id="w_b" value="66"> c = <input id="w_c" value="99"> t = <input id="w_t" value="1"></p>
+<button onclick="ernRechnen()">ERN RECHNEN</button>
+<pre id="outErn">ERN = 33 + 66 + 99 = 198
+c = 33 x 66 x 1 = 2178</pre>
+</div>
+
+<div class="box">
+<h2>4 · SPIEL</h2>
+<button onclick="lauf()">LAUF</button>
+<button onclick="air()">AIR</button>
+<button onclick="landenSauber()">LANDEN SAUBER = TOR</button>
+<button onclick="landenFoul()">LANDEN FOUL = TOR ZURÜCK</button>
+<pre id="outSpiel">Bereit...</pre>
+</div>
+
+<div class="box">
+<h2>5 · ZEUGE</h2>
+<pre id="zeuge">ZEUGE:
+- Dreieck = DA
+- kein Loop, kein Polling
+- Rechnen nur bei Klick</pre>
+<button onclick="zeugeExport()">ZEUGE ALS JSON</button>
+<pre id="zeugeJson"></pre>
+</div>
+
+<script>
+"use strict";
+// 4.all = 4.u + 2.u + Dreieck
+// Voll-Ruf: 3 -> 9 -> 27 -> 81 -> 243 -> 729 -> 3
+// Liste, kein Math.pow für den Ruf. 3^k nur als Tabelle, nicht als Rechnen im Ruf.
+
+var UNI = { a:{da:true}, b:{da:true}, c:{da:true} };
+// FIX: Voll-Kette, nicht Kurz-Kette
+var STUFEN = [3, 9, 27, 81, 243, 729, 3];
+var STUFEN_INFO = {
+  3:"1 · 3¹ · Lauf",
+  9:"2 · 3² · 3x3",
+  27:"3 · 3³ · Pyramide / BIO Lvl 1",
+  81:"4 · 3⁴ · 9x9",
+  243:"5 · 3⁵ · Cylinder / H B T Q D",
+  729:"6 · 3⁶ · MEER / HALT / H B T Q D F"
+};
+var idx = 0;
+var spiel = { lauf:false, air:false };
+var zu = false;
+var herkunftListe = [];
+var FELDER = [
+  {f:"A1"},{f:"A2"},{f:"A3"},{f:"B1"},{f:"B2"},{f:"B3"},{f:"C1"},{f:"C2"},{f:"C3"}
+];
+var S = { fall:"N3X", farbe:"stabil", auto:{zustand:"STABIL", drift:0, repair:1}, manuell:{frei:true, risiko:"frei", bonus:0}, herkunft:"—" };
+
+function setMode(m){ document.getElementById("mode4u").textContent = m; }
+function zeugeHinzu(z){ document.getElementById("zeuge").textContent += "\n- " + new Date().toISOString() + " · " + z; }
+function syncDa(){ UNI.a.da = document.getElementById("da_a").checked; UNI.b.da = document.getElementById("da_b").checked; UNI.c.da = document.getElementById("da_c").checked; }
+function dreieckDa(){ return UNI.a.da && UNI.b.da && UNI.c.da; }
+function blockWennZu(){
+  if(!zu) return false;
+  document.getElementById("outDreieck").textContent = "ZU = ROOT\nNichts mehr rechnen. Nur AUF.";
+  return true;
+}
+function alleButtons(dis){
+  document.querySelectorAll("button").forEach(function(b){ if(b.id !== "btnAuf") b.disabled = dis; });
+}
+
+function dreieckRufen(){
+  if(blockWennZu()) return;
+  syncDa();
+  var st = document.getElementById("dreieckState");
+  if(!dreieckDa()){ st.textContent = "NICHT DA"; st.className = "halt"; setMode("NOK"); document.getElementById("outDreieck").textContent = "HALT\nEin Punkt fehlt."; return; }
+  st.textContent = "DA"; st.className = "da"; setMode("FLOW");
+  document.getElementById("outDreieck").textContent = "DREIECK = DA\na/X=3/H+Q/33% · b/Y=9/B+D/66% · c/Z=81/T+F/99%";
+  zeugeHinzu("Dreieck DA");
+}
+function zuMachen(){ zu = true; setMode("ROOT"); alleButtons(true); document.getElementById("outDreieck").textContent = "ZU\nROOT. Nichts mehr rechnen. ZEUGE bleibt."; zeugeHinzu("ZU = ROOT"); }
+function aufMachen(){ zu = false; setMode("FLOW"); alleButtons(false); document.getElementById("outDreieck").textContent = "AUF"; zeugeHinzu("AUF"); }
+
+function farbKlasse(){ return S.farbe === "stabil" ? "g" : (S.farbe === "riskant" ? "y" : "r"); }
+function renderFall(){
+  document.getElementById("fallOut").innerHTML = S.fall + ': <span class="' + farbKlasse() + '">' + S.farbe.toUpperCase() + '</span>\n' +
+    'AUTO: ' + S.auto.zustand + ' / DRIFT=' + S.auto.drift + ' / REPAIR=' + S.auto.repair + '\n' +
+    'MANUELL: ' + (S.manuell.frei ? 'FREI' : 'GESPERRT') + ' / RISIKO=' + S.manuell.risiko.toUpperCase() + ' / BONUS=' + S.manuell.bonus;
+  document.getElementById("herkunft").textContent = S.herkunft;
+}
+function renderMatrix(){
+  var m = document.getElementById("matrix"); m.innerHTML = "";
+  FELDER.forEach(function(item, i){
+    var d = document.createElement("div"); d.className = "cell";
+    if(i === 4){ d.className += " center"; d.textContent = "X"; } else { d.className += " " + farbKlasse(); d.textContent = item.f; }
+    m.appendChild(d);
+  });
+}
+function wsadFall(richtung){
+  if(blockWennZu()) return;
+  syncDa();
+  if(!dreieckDa()){ setMode("NOK"); document.getElementById("fallOut").textContent = "HALT — Dreieck nicht da."; return; }
+  S.herkunft = richtung; herkunftListe.push(richtung);
+  document.getElementById("letzterFall").textContent = richtung + " -> X (B2)";
+  S.auto.drift = (S.auto.drift + 1) % 4;
+  S.auto.repair = S.auto.drift > 0 ? 1 : 0;
+  S.auto.zustand = S.auto.drift === 0 ? "STABIL" : "DRIFT";
+  S.farbe = S.auto.drift === 0 ? "stabil" : (S.auto.drift < 2 ? "riskant" : "drift");
+  setMode("FLOW"); renderFall(); renderMatrix();
+  zeugeHinzu("WSAD-Fall: " + richtung + " -> X, DRIFT=" + S.auto.drift);
+}
+function gradeRufen(){
+  if(blockWennZu()) return;
+  syncDa();
+  if(!dreieckDa()){ setMode("NOK"); document.getElementById("outGrade").textContent = "HALT"; return; }
+  setMode("FLOW");
+  document.getElementById("outGrade").textContent = "GRADE = DA\na=H+Q · b=B+D · c=T+F\nErst HBT, dann QDF. F schließt 6D bei 729.";
+  zeugeHinzu("Grade HBTQDF");
+}
+
+// FIX: zeigeRuf darf NOK / ROOT nicht überschreiben.
+// preserve = true -> Mode bleibt, nur Text wird gezeigt.
+function zeigeRuf(preserve){
+  var jetzt = STUFEN[idx];
+  document.getElementById("stufe").textContent = jetzt;
+  document.getElementById("kette").textContent = STUFEN.slice(0, idx + 1).join(" -> ");
+  var out = document.getElementById("outRuf");
+  var info = STUFEN_INFO[jetzt] || "";
+  if(jetzt === 729){
+    if(!preserve) setMode("ECHO");
+    out.textContent = "3 -> 9 -> 27 -> 81 -> 243 -> 729\n" + info + "\n729 = HALT = ZIEL\nECHO: Ruf wiederholt sich. 729 ruft wieder 3.\n5->6: 243 -> 729, Faktor 3, F schließt 6D.";
+  } else if(jetzt === 3 && idx === 6){
+    if(!preserve) setMode("FLOW");
+    out.textContent = "3 -> 9 -> 27 -> 81 -> 243 -> 729 rauf zu 3\nZurück bei 3. Kreis geschlossen.";
+  } else {
+    if(!preserve) setMode("FLOW");
+    out.textContent = "Ruf: " + STUFEN.slice(0, idx + 1).join(" -> ") + "\n" + info + "\nsliden = 3^k -> 3^(k+1)";
+  }
+}
+function rauf(){
+  if(blockWennZu()) return;
+  syncDa();
+  if(!dreieckDa()){ setMode("NOK"); document.getElementById("outRuf").textContent = "HALT"; return; }
+  idx = (idx + 1) % STUFEN.length;
+  zeigeRuf(false);
+  zeugeHinzu("RAUF / SLIDEN: Stufe " + STUFEN[idx]);
+}
+function zurueckZu3(){ if(blockWennZu()) return; idx = 0; zeigeRuf(false); }
+
+function ernRechnen(){
+  if(blockWennZu()) return;
+  var a = document.getElementById("w_a").value.trim();
+  var b = document.getElementById("w_b").value.trim();
+  var c = document.getElementById("w_c").value.trim();
+  var t = document.getElementById("w_t").value.trim();
+  if(a === "" || b === "" || c === "" || t === "" || isNaN(Number(a)) || isNaN(Number(b)) || isNaN(Number(c)) || isNaN(Number(t))){
+    setMode("VOID");
+    document.getElementById("outErn").textContent = "VOID\nERN-Eingabe leer / ungültig. Nichts geschätzt.";
+    zeugeHinzu("ERN: VOID");
+    return;
+  }
+  var an = Number(a), bn = Number(b), cn = Number(c), tn = Number(t);
+  setMode("FLOW");
+  document.getElementById("outErn").textContent = "ERN = " + an + " + " + bn + " + " + cn + " = " + (an+bn+cn) + "\n" + "c = " + an + " x " + bn + " x " + tn + " = " + (an*bn*tn);
+  zeugeHinzu("ERN: " + (an+bn+cn));
+}
+function lauf(){
+  if(blockWennZu()) return;
+  syncDa();
+  if(!dreieckDa()){ setMode("NOK"); document.getElementById("outSpiel").textContent = "HALT"; return; }
+  spiel.lauf = true; spiel.air = false; setMode("FLOW");
+  document.getElementById("outSpiel").textContent = "LAUF = DA\n3 gerufen.";
+}
+function air(){
+  if(blockWennZu()) return;
+  if(!spiel.lauf){ setMode("BREAK"); document.getElementById("outSpiel").textContent = "BREAK\nAIR ohne LAUF. FAUL = FOUL."; return; }
+  spiel.air = true; setMode("FLOW");
+  document.getElementById("outSpiel").textContent = "AIR = DA\nRuf unterwegs.";
+}
+function landenSauber(){
+  if(blockWennZu()) return;
+  if(!spiel.lauf || !spiel.air){ setMode("BREAK"); document.getElementById("outSpiel").textContent = "BREAK\nLANDEN ohne LAUF+AIR."; return; }
+  setMode("OK");
+  document.getElementById("outSpiel").textContent = "LANDEN = SAUBER\nTOR = DA\n729 = HALT = ZIEL";
+  zeugeHinzu("Tor DA");
+  spiel.lauf = false; spiel.air = false;
+}
+function landenFoul(){
+  if(blockWennZu()) return;
+  if(!spiel.lauf || !spiel.air){ setMode("BREAK"); document.getElementById("outSpiel").textContent = "BREAK\nLANDEN ohne LAUF+AIR."; return; }
+  // FIX: NOK bleibt. zeigeRuf mit preserve=true, damit NOK nicht zu FLOW wird.
+  setMode("NOK");
+  document.getElementById("outSpiel").textContent = "LANDEN = FOUL\nLanden + Treffer = FOUL\nTOR = NICHT DA\nTOR ZURÜCK -> 3\nTor war nie da.";
+  zeugeHinzu("Tor zurück -> 3, Landen Foul, Mode bleibt NOK");
+  spiel.lauf = false; spiel.air = false; idx = 0;
+  zeigeRuf(true);
+}
+function zeugeExport(){
+  document.getElementById("zeugeJson").textContent = JSON.stringify({
+    dreieck: dreieckDa() ? "DA" : "NICHT DA",
+    ruf: STUFEN.slice(0, idx + 1),
+    herkunft: herkunftListe,
+    mode: document.getElementById("mode4u").textContent,
+    zeuge: document.getElementById("zeuge").textContent
+  }, null, 2);
+}
+renderFall(); renderMatrix(); zeigeRuf(false);
+</script>
+</body>
+</html>
